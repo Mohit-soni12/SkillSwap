@@ -2,7 +2,7 @@
 
 **Submitted by:** Mohit Kumar  
 **Roll Number:** 2601070108  
-**Live link:** https://muse.ai/s/skillswap-yxu7lxqxsxq78xsk/JEmCz7MlwNZcwPLVxdsibf9y1EWU6bTabl4i3aydvE4
+**Live link:** https://skillswap-one-alpha.vercel.app
 
 ## What I built
 
