@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SkillSwap — Peer Skill Exchange &amp; Time-Credit Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f7; --surface:#ffffff; --surface2:#edf1f4; --ink:#13202f; --muted:#5a6b7c;
+    --line:#dce3ea; --primary:#0b6e57; --primary-ink:#ffffff; --primary-soft:#e1f0eb;
+    --accent:#9a4a12; --accent-soft:#fbeedd; --amber:#96690d; --amber-soft:#faf0d8;
+    --danger:#b3261e; --danger-soft:#fbe9e7; --ok:#0b6e57; --ok-soft:#e1f0eb;
+    --navy:#0d2742; --radius:16px;
+    --shadow:0 1px 2px rgba(19,32,47,.05),0 10px 28px rgba(19,32,47,.07);
+    --shadow-lg:0 24px 54px rgba(8,24,42,.28);
+    --header-bg:rgba(255,255,255,.92);
+    --hero-bg:radial-gradient(720px 420px at 88% -10%,rgba(45,170,145,.34),transparent 62%),linear-gradient(135deg,#0a1f36 0%,#0d2c47 58%,#0b463c 130%);
+    --balance-bg:linear-gradient(150deg,#0d2742 0%,#0b5f4c 125%);
+    --footer-bg:#0a1f36; --footer-ink:#c3d2e0; --footer-line:rgba(255,255,255,.15);
+    --input-bg:#ffffff; --input-line:#c9d4df;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220; --surface:#121d2d; --surface2:#182639; --ink:#e9eff6; --muted:#9fb0c2;
+      --line:#24344a; --primary:#35c39d; --primary-ink:#05231b; --primary-soft:#123a30;
+      --accent:#f0b27a; --accent-soft:#3a2a18; --amber:#eec25e; --amber-soft:#38300f;
+      --danger:#ff9d94; --danger-soft:#3a1d1a; --ok:#35c39d; --ok-soft:#123a30;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.32);
+      --header-bg:rgba(11,18,32,.92);
+      --hero-bg:radial-gradient(720px 420px at 88% -10%,rgba(53,195,157,.22),transparent 62%),linear-gradient(135deg,#071627 0%,#0b2239 58%,#08382f 130%);
+      --balance-bg:linear-gradient(150deg,#0d2c47 0%,#0b5f4c 125%);
+      --footer-bg:#071627; --footer-ink:#a9bccd; --footer-line:rgba(255,255,255,.12);
+      --input-bg:#0f1a2a; --input-line:#2c405a;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1220; --surface:#121d2d; --surface2:#182639; --ink:#e9eff6; --muted:#9fb0c2;
+    --line:#24344a; --primary:#35c39d; --primary-ink:#05231b; --primary-soft:#123a30;
+    --accent:#f0b27a; --accent-soft:#3a2a18; --amber:#eec25e; --amber-soft:#38300f;
+    --danger:#ff9d94; --danger-soft:#3a1d1a; --ok:#35c39d; --ok-soft:#123a30;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.32);
+    --header-bg:rgba(11,18,32,.92);
+    --hero-bg:radial-gradient(720px 420px at 88% -10%,rgba(53,195,157,.22),transparent 62%),linear-gradient(135deg,#071627 0%,#0b2239 58%,#08382f 130%);
+    --balance-bg:linear-gradient(150deg,#0d2c47 0%,#0b5f4c 125%);
+    --footer-bg:#071627; --footer-ink:#a9bccd; --footer-line:rgba(255,255,255,.12);
+    --input-bg:#0f1a2a; --input-line:#2c405a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  h1,h2,h3{font-family:"Libre Franklin","Public Sans",sans-serif;margin:0;line-height:1.18;letter-spacing:-.015em}
+  p{margin:0}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,select,input:not([type="checkbox"]){min-height:2.5rem}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  ::selection{background:var(--primary);color:var(--primary-ink)}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 12px rgba(19,32,47,.05)}
+  .header-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:"Libre Franklin",sans-serif;
+    font-weight:800;font-size:1.28rem;letter-spacing:-.02em}
+  .brand .mark{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(140deg,#123a5e,#0b6e57);box-shadow:0 6px 16px rgba(13,39,66,.28)}
+  .brand .mark svg{width:22px;height:22px}
+  .brand small{display:block;font-family:"Public Sans",sans-serif;font-weight:600;font-size:.66rem;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:1px}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;background:var(--surface2);
+    border:1px solid var(--line);border-radius:999px;padding:4px}
+  nav.tabs button{border:none;background:transparent;padding:8px 16px;border-radius:999px;
+    font-weight:600;font-size:.93rem;color:var(--muted);min-height:38px;transition:background .15s,color .15s}
+  nav.tabs button:hover{color:var(--ink)}
+  nav.tabs button.active{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(13,39,66,.3)}
+  .icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+    display:grid;place-items:center;font-size:1rem;flex:none}
+  .icon-btn:hover{border-color:var(--muted)}
+  .balance-pill{display:flex;align-items:center;gap:7px;background:var(--amber-soft);color:var(--amber);
+    border:1px solid transparent;border-radius:999px;padding:7px 15px;font-weight:700;min-height:40px;
+    font-variant-numeric:tabular-nums}
+  .balance-pill .coin{width:18px;height:18px;border-radius:50%;background:var(--amber);color:#fff;
+    display:grid;place-items:center;font-size:.65rem;font-weight:800}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--hero-bg);color:#fff;padding:54px 0 84px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-130px;bottom:-210px;width:420px;height:420px;
+    border:1px solid rgba(255,255,255,.14);border-radius:50%;
+    box-shadow:0 0 0 56px rgba(255,255,255,.03),0 0 0 118px rgba(255,255,255,.02);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:34px;align-items:start}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.08);color:#cdeee4;border-radius:999px;padding:6px 14px;
+    font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#4fd1ae}
+  .hero h1{font-size:clamp(2.15rem,5vw,3.45rem);font-weight:800;letter-spacing:-.028em;margin-top:18px}
+  .hero h1 .hl{color:#6fd3ba}
+  .hero .sub{margin-top:16px;font-size:1.05rem;color:#c9d7e4;max-width:35rem;line-height:1.68}
+  .roll-pill{margin-top:24px;display:inline-flex;align-items:center;gap:14px;background:#fff;color:#13202f;
+    border-radius:14px;padding:13px 20px;box-shadow:var(--shadow-lg);flex-wrap:wrap}
+  .roll-pill .lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a6b7c}
+  .roll-pill .val{font-family:"IBM Plex Mono",monospace;font-size:1.42rem;font-weight:600;color:var(--navy);
+    letter-spacing:.02em}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+    border-radius:12px;padding:11px 16px}
+  .stat b{font-family:"Libre Franklin",sans-serif;font-size:1.08rem;display:block;color:#fff}
+  .stat span{font-size:.78rem;color:#b7c8d8;font-weight:600}
+  .member-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);
+    border-radius:18px;padding:24px;box-shadow:var(--shadow-lg)}
+  .member-card h2{font-size:1.08rem;margin-bottom:5px}
+  .member-card p{color:var(--muted);font-size:.92rem;line-height:1.6}
+  .member-card label{display:block;font-weight:700;font-size:.86rem;margin:18px 0 6px}
+  select,input[type="text"],input[type="search"],input[type="number"],input[type="datetime-local"]{
+    width:100%;background:var(--input-bg);border:1px solid var(--input-line);border-radius:10px;
+    padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+  select:focus,input:focus{outline:none;border-color:var(--primary);
+    box-shadow:0 0 0 3px var(--primary-soft)}
+  .demo-note{margin-top:12px;background:var(--amber-soft);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;color:var(--ink);font-size:.86rem;line-height:1.55}
+  .demo-note strong{color:var(--amber)}
+  .member-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;
+    font-size:.79rem;font-weight:700;background:var(--surface2);border:1px solid var(--line);
+    font-variant-numeric:tabular-nums}
+  .chip.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .chip.teal{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+  .chip.coral{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+
+  /* ---------- how it works ---------- */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);
+    border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    margin:-52px auto 0;position:relative;z-index:2;padding:8px}
+  .how .step{padding:20px 22px}
+  .how .step + .step{border-left:1px solid var(--line)}
+  .how .n{width:32px;height:32px;border-radius:10px;background:var(--primary-soft);color:var(--primary);
+    display:grid;place-items:center;font-family:"Libre Franklin",sans-serif;font-weight:800;margin-bottom:11px}
+  .how h3{font-size:.98rem;margin-bottom:5px}
+  .how p{font-size:.9rem;color:var(--muted);line-height:1.6}
+
+  /* ---------- sections ---------- */
+  main{padding-top:36px;padding-bottom:64px;scroll-margin-top:118px}
+  section.view{display:none}
+  section.view.active{display:block}
+  .view-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:16px}
+  .view-head h2{font-size:1.65rem;font-weight:800}
+  .view-head p{color:var(--muted);font-size:.95rem;line-height:1.55;max-width:44rem}
+  .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin:18px 0 4px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:16px;box-shadow:var(--shadow)}
+  .toolbar label{font-size:.72rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;
+    letter-spacing:.07em;text-transform:uppercase}
+  .result-count{color:var(--muted);font-size:.9rem;margin:14px 2px;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow);
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .card:hover{transform:translateY(-2px);border-color:var(--input-line);
+    box-shadow:0 2px 4px rgba(19,32,47,.05),0 16px 36px rgba(19,32,47,.1)}
+  .card-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .card h3{font-size:1.16rem;font-weight:700}
+  .mentor-row{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.92rem;font-weight:600}
+  .avatar{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    font-weight:800;font-size:.79rem;flex:none;font-family:"Libre Franklin",sans-serif}
+  .meta-row{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:.88rem;color:var(--muted);font-weight:600;
+    font-variant-numeric:tabular-nums}
+  .meta-row .cost{color:var(--amber);font-weight:800}
+  .stars{color:var(--amber);letter-spacing:1px}
+  .slots-lbl{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .slots{display:flex;flex-wrap:wrap;gap:7px}
+  .slot-btn{border:1.5px solid var(--primary);background:var(--surface);color:var(--primary);
+    border-radius:10px;padding:7px 13px;font-weight:700;font-size:.85rem;min-height:38px;
+    transition:background .14s,color .14s}
+  .slot-btn:hover{background:var(--primary);color:var(--primary-ink)}
+  .slot-btn.taken,.slot-btn.past{border-color:var(--line);background:var(--surface2);color:var(--muted);
+    text-decoration:line-through}
+  .slot-btn.taken:hover,.slot-btn.past:hover{background:var(--surface2);color:var(--danger)}
+  .fully{margin-top:auto;background:var(--danger-soft);color:var(--danger);border-radius:10px;
+    padding:11px 14px;font-weight:800;text-align:center;font-size:.92rem}
+  .own-note{margin-top:auto;background:var(--surface2);color:var(--muted);border-radius:10px;
+    padding:11px 14px;font-weight:700;text-align:center;font-size:.9rem}
+
+  .empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:18px;
+    padding:38px 24px;text-align:center;color:var(--muted)}
+  .empty h3{color:var(--ink);margin-bottom:6px}
+  .empty p{line-height:1.6;max-width:27rem;margin:0 auto}
+
+  /* ---------- wallet ---------- */
+  .wallet-grid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;margin-top:18px}
+  .balance-card{background:var(--balance-bg);color:#fff;border-radius:18px;padding:26px;
+    box-shadow:var(--shadow)}
+  .balance-card .lbl{font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#bfe0d5}
+  .balance-card .big{font-family:"Libre Franklin",sans-serif;font-size:3.1rem;font-weight:800;
+    line-height:1.08;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .balance-card p{color:#d3e4dc;font-size:.92rem;line-height:1.62;margin-top:9px}
+  .reconcile{margin-top:17px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);
+    border-radius:10px;padding:11px 14px;font-family:"IBM Plex Mono",monospace;font-size:.86rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+    border-radius:10px;padding:11px 20px;font-weight:700;min-height:44px;
+    background:var(--primary);color:var(--primary-ink);transition:filter .14s,background .14s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--input-line)}
+  .btn.ghost:hover{filter:none;border-color:var(--muted)}
+  .btn.danger{background:var(--danger-soft);color:var(--danger)}
+  .btn.small{padding:8px 16px;min-height:38px;font-size:.9rem}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:22px;box-shadow:var(--shadow)}
+  .panel h3{font-size:1.06rem;margin-bottom:4px}
+  .panel .hint{color:var(--muted);font-size:.9rem;line-height:1.6}
+  .ledger-row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .ledger-row:last-child{border-bottom:none}
+  .ledger-row .what{font-weight:700}
+  .ledger-row .when{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .ledger-row .amt{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.05rem;text-align:right}
+  .ledger-row .amt.pos{color:var(--ok)} .ledger-row .amt.neg{color:var(--danger)}
+  .ledger-row .run{color:var(--muted);font-size:.82rem;text-align:right;font-family:"IBM Plex Mono",monospace}
+  .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:800;
+    letter-spacing:.06em;text-transform:uppercase;vertical-align:2px;margin-right:7px}
+  .tag.booking{background:var(--accent-soft);color:var(--accent)}
+  .tag.refund{background:var(--amber-soft);color:var(--amber)}
+  .tag.earning{background:var(--ok-soft);color:var(--ok)}
+
+  /* ---------- sessions ---------- */
+  .session-list{display:grid;gap:14px;margin-top:18px}
+  .session{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:19px 20px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:10px 20px}
+  .session h3{font-size:1.09rem}
+  .session .sub{color:var(--muted);font-size:.92rem;line-height:1.65;margin-top:4px}
+  .session .actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-content:center;min-width:175px}
+  .status{display:inline-block;border-radius:999px;padding:4px 13px;font-size:.74rem;font-weight:800;
+    letter-spacing:.06em;text-transform:uppercase;vertical-align:2px;margin-left:4px}
+  .status.booked{background:var(--primary-soft);color:var(--primary)}
+  .status.completed{background:var(--ok-soft);color:var(--ok)}
+  .status.cancelled{background:var(--danger-soft);color:var(--danger)}
+  .refund-note{font-size:.85rem;color:var(--muted);text-align:center;line-height:1.5}
+  .rate-row{display:flex;align-items:center;gap:4px;margin-top:9px;flex-wrap:wrap}
+  .rate-row .lbl{font-weight:700;font-size:.9rem;margin-right:6px}
+  .star-btn{background:none;border:none;font-size:1.55rem;line-height:1;padding:4px 3px;color:var(--line);
+    min-width:36px;min-height:40px}
+  .star-btn.on{color:var(--amber)}
+  .rated-note{color:var(--muted);font-size:.88rem;font-weight:600}
+  .session-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .session-summary .who{font-weight:800;margin-right:4px;font-family:"Libre Franklin",sans-serif}
+  .completed-hint{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--amber-soft);border:1px solid var(--line);border-radius:16px;padding:17px 19px}
+  .completed-hint .txt{flex:1;min-width:min(100%,280px);line-height:1.6}
+  .completed-hint .txt strong{display:block;margin-bottom:2px}
+
+  /* ---------- mentor desk ---------- */
+  .mentor-grid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start;margin-top:18px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .form-grid .full{grid-column:1/-1}
+  .field label{display:block;font-weight:700;font-size:.86rem;margin-bottom:6px}
+  .slot-input-row{display:flex;gap:8px;margin-bottom:8px}
+  .slot-input-row input{flex:1}
+  .slot-input-row button{flex:none;width:44px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--surface2);font-weight:800;color:var(--danger)}
+  .form-error{display:none;background:var(--danger-soft);color:var(--danger);border-radius:10px;
+    padding:12px 14px;font-weight:600;font-size:.92rem;line-height:1.55;margin-bottom:13px}
+  .form-error.show{display:block}
+  .leader-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .leader-row:last-child{border-bottom:none}
+  .leader-row .rank{font-family:"Libre Franklin",sans-serif;font-weight:800;color:var(--muted);
+    width:24px;text-align:center}
+  .leader-row .who{font-weight:700;flex:1}
+  .leader-row .nums{color:var(--muted);font-size:.88rem;font-weight:600;text-align:right;
+    font-variant-numeric:tabular-nums}
+
+  /* ---------- modal & toast ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(7,20,35,.58);backdrop-filter:blur(3px);z-index:80;
+    display:none;align-items:center;justify-content:center;padding:18px}
+  .overlay.show{display:flex}
+  .modal{background:var(--surface);border-radius:18px;max-width:450px;width:100%;padding:28px;
+    box-shadow:0 28px 64px rgba(0,0,0,.34);max-height:88vh;overflow:auto}
+  .modal h2{font-size:1.32rem;margin-bottom:8px}
+  .modal p{color:var(--muted);line-height:1.65}
+  .modal .detail{background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+    padding:15px 17px;margin:16px 0;line-height:1.8;font-size:.95rem}
+  .modal .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .modal .row .btn{flex:1}
+  .booking-id{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:600;color:var(--primary);
+    text-align:center;background:var(--primary-soft);border-radius:12px;padding:15px;margin:16px 0;
+    letter-spacing:.03em}
+  #toasts{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:100;display:flex;flex-direction:column;gap:9px;width:min(480px,calc(100vw - 32px))}
+  .toast{background:#10263d;color:#eef4f9;border-radius:12px;padding:14px 18px;font-weight:600;
+    line-height:1.55;box-shadow:0 16px 38px rgba(0,0,0,.3);animation:rise .25s ease}
+  .toast.error{background:var(--danger);color:#fff}
+  .toast.success{background:var(--primary);color:var(--primary-ink)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .toast{animation:none}html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}
+  }
+
+  /* ---------- footer ---------- */
+  footer{background:var(--footer-bg);color:var(--footer-ink);padding:34px 0 44px;
+    font-size:.92rem;line-height:1.7}
+  footer strong{color:#fff;font-family:"Libre Franklin",sans-serif}
+  footer .mono{color:#fff}
+  footer details{margin-top:18px;background:rgba(255,255,255,.05);
+    border:1px solid var(--footer-line);border-radius:14px;padding:15px 19px}
+  footer summary{font-weight:700;color:#fff;cursor:pointer;min-height:32px}
+  footer ul{margin:11px 0 4px;padding-left:20px}
+  footer li{margin:5px 0}
+  .footer-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  footer .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+  footer .btn.ghost:hover{border-color:#fff}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .toolbar{grid-template-columns:1fr 1fr}
+    .wallet-grid,.mentor-grid{grid-template-columns:1fr}
+    .how{grid-template-columns:1fr}
+    .how .step + .step{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .grid{grid-template-columns:1fr}
+    .toolbar{grid-template-columns:1fr;padding:14px}
+    .session{grid-template-columns:1fr}
+    .session .actions{min-width:0}
+    .form-grid{grid-template-columns:1fr}
+    .hero{padding:40px 0 76px}
+    .hero h1{font-size:2.1rem}
+    .roll-pill{width:100%}
+    .stat{flex:1;min-width:calc(50% - 10px)}
+    nav.tabs{margin-left:0;order:3;width:100%}
+    nav.tabs button{flex:1;padding:8px 2px;font-size:.83rem;white-space:nowrap}
+    .header-in{gap:9px}
+    .brand{font-size:1.08rem;gap:8px}
+    .brand .mark{width:34px;height:34px;border-radius:9px}
+    .brand small{display:none}
+    .balance-pill{margin-left:auto;padding:6px 12px;font-size:.9rem}
+    .icon-btn{width:37px;height:37px}
+    .view-head h2{font-size:1.42rem}
+    .member-card,.panel{padding:19px}
+    .balance-card .big{font-size:2.6rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h13"/><path d="M14 3.5 17.5 7 14 10.5"/><path d="M20 17H7"/><path d="M10 13.5 6.5 17 10 20.5"/>
+        </svg>
+      </span>
+      <span>SkillSwap<small>Peer Skill Exchange Platform</small></span>
+    </div>
+    <nav class="tabs" aria-label="Main">
+      <button data-tab="market" class="active">Marketplace</button>
+      <button data-tab="wallet">Wallet</button>
+      <button data-tab="sessions">My Sessions</button>
+      <button data-tab="mentor">Mentor Desk</button>
+    </nav>
+    <span class="balance-pill" id="headerBalance" title="Your credit balance"></span>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Dark / light mode">◐</button>
+  </div>
+</header>
+
+<section class="hero">
+ <div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">Peer Skill Exchange &amp; Time-Credit Platform</span>
+      <h1>Teach what you know.<br>Learn what you need.<br><span class="hl">Pay with time, not money.</span></h1>
+      <p class="sub">SkillSwap connects students who can teach a skill with students who want to
+        learn it. Every session is settled in time credits — deducted on booking, refunded fairly
+        on cancellation, and paid to the mentor only when the session is completed.</p>
+      <div class="roll-pill">
+        <span>
+          <span class="lbl">Submitted by · Roll Number</span><br>
+          <span class="val" id="rollValue">2601070108</span>
+        </span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>10 credits</b><span>starting balance, every member</span></div>
+        <div class="stat"><b>Max 3</b><span>active bookings per learner</span></div>
+        <div class="stat"><b>2-hour rule</b><span>full refund before · 50% after</span></div>
+      </div>
+    </div>
+    <div class="member-card">
+      <h2>Demo account</h2>
+      <p>No sign-in is required. Switch between demo members to experience both sides of a
+        session — as a learner and as a mentor.</p>
+      <label for="memberSelect">Acting as</label>
+      <select id="memberSelect"></select>
+      <div class="demo-note" role="note"><strong>Demo Mode</strong> — for evaluation only. In the live version, members sign in securely.</div>
+      <div class="member-meta" id="memberMeta"></div>
+    </div>
+  </div>
+
+ </div>
+</section>
+
+<div class="wrap">
+  <div class="how">
+    <div class="step"><div class="n">1</div><h3>Browse and book</h3>
+      <p>Choose a skill and an available time slot. Credits are deducted immediately and a
+        unique booking ID is issued.</p></div>
+    <div class="step"><div class="n">2</div><h3>Learn — or cancel fairly</h3>
+      <p>Cancel at least 2 hours before the session for a full refund. Later cancellations
+        return 50%, rounded down, and the slot reopens.</p></div>
+    <div class="step"><div class="n">3</div><h3>Mentor earns on completion</h3>
+      <p>Credits are transferred to the mentor only after the session is marked completed.
+        The learner can then rate it once.</p></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ MARKETPLACE ============ -->
+  <section class="view active" id="view-market">
+    <div class="view-head"><h2>Skill Marketplace</h2><p>Search, filter and sort skill offers, then select an available time slot to book. Unavailable slots explain why they cannot be booked.</p></div>
+    <div class="toolbar">
+      <div><label for="searchInput">Search title or mentor</label>
+        <input type="search" id="searchInput" placeholder="e.g. Python, Priya, guitar…"></div>
+      <div><label for="catFilter">Category</label><select id="catFilter"></select></div>
+      <div><label for="levelFilter">Level</label>
+        <select id="levelFilter">
+          <option value="">All levels</option><option>Beginner</option>
+          <option>Intermediate</option><option>Advanced</option>
+        </select></div>
+      <div><label for="sortSelect">Sort by</label>
+        <select id="sortSelect">
+          <option value="recommended">Recommended</option>
+          <option value="cost-asc">Credit cost: low to high</option>
+          <option value="cost-desc">Credit cost: high to low</option>
+          <option value="rating">Rating: high to low</option>
+        </select></div>
+    </div>
+    <p class="result-count" id="resultCount"></p>
+    <div id="recoBox"></div>
+    <div class="grid" id="offerGrid"></div>
+    <div id="marketEmpty"></div>
+  </section>
+
+  <!-- ============ WALLET ============ -->
+  <section class="view" id="view-wallet">
+    <div class="view-head"><h2>Credit Wallet</h2><p>A complete record of every credit movement. Your balance always equals the 10 starting credits plus the sum of all ledger entries.</p></div>
+    <div class="wallet-grid">
+      <div>
+        <div class="balance-card">
+          <div class="lbl" id="walletOwner">Balance</div>
+          <div class="big" id="walletBalance">–</div>
+          <p>Every member starts with 10 credits. Booking deducts immediately; mentors are paid only when a session is completed.</p>
+          <div class="reconcile" id="reconcileLine"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn ghost" id="exportCsvBtn" type="button">Export ledger (CSV)</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Transaction ledger</h3>
+        <p class="hint">Newest first, with the running balance after each entry.</p>
+        <div id="ledgerList" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MY SESSIONS ============ -->
+  <section class="view" id="view-sessions">
+    <div class="view-head"><h2>My Sessions</h2><p>Sessions you have booked as a learner. Cancel while a session is Booked, and rate it once after completion.</p></div>
+    <div class="session-list" id="mySessions"></div>
+  </section>
+
+  <!-- ============ MENTOR DESK ============ -->
+  <section class="view" id="view-mentor">
+    <div class="view-head"><h2>Mentor Desk</h2><p>Publish skill offers, review bookings on your sessions, and mark sessions completed after they start to receive credits.</p></div>
+    <div class="mentor-grid">
+      <div>
+        <form class="panel" id="offerForm" novalidate>
+          <h3>Create a skill offer</h3>
+          <p class="hint" style="margin-bottom:14px">You will be listed as the mentor for this offer. Set a cost of 1–5 credits and add at least one future time slot.</p>
+          <div class="form-error" id="formError" role="alert"></div>
+          <div class="form-grid">
+            <div class="field full"><label for="fTitle">Skill title *</label>
+              <input type="text" id="fTitle" placeholder="e.g. JavaScript DOM Basics" maxlength="80"></div>
+            <div class="field"><label for="fCategory">Category *</label><select id="fCategory"></select></div>
+            <div class="field"><label for="fLevel">Level *</label>
+              <select id="fLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+            <div class="field"><label for="fDuration">Duration *</label>
+              <select id="fDuration"><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+            <div class="field"><label for="fCost">Credit cost (1–5) *</label>
+              <input type="number" id="fCost" min="1" max="5" step="1" value="3"></div>
+            <div class="field full"><label>Time slots * (at least one, in the future)</label>
+              <div id="slotInputs"></div>
+              <button class="btn ghost small" type="button" id="addSlotBtn">+ Add another slot</button>
+            </div>
+          </div>
+          <button class="btn" type="submit" style="margin-top:16px;width:100%">Publish offer</button>
+        </form>
+
+        <div class="panel" style="margin-top:16px">
+          <h3>Top mentors</h3>
+          <p class="hint">By completed sessions taught.</p>
+          <div id="leaderboard" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>Bookings on your offers</h3>
+          <p class="hint">Sorted by start time. Mark a session completed only after it has started — that is when credits move to your wallet.</p>
+          <div class="session-list" id="mentorBookings" style="margin-top:14px"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h3>Your offers</h3>
+          <div id="myOffers" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <p><strong>SkillSwap</strong> — Peer Skill Exchange &amp; Time-Credit Platform ·
+        Roll Number: <span class="mono" id="rollFooter">2601070108</span><br>
+        Demo members and offers are fictional. Your data is stored locally in this browser
+        and remains available after a page refresh.</p>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset demo data</button>
+    </div>
+    <details>
+      <summary>Demo guide — scenarios to try</summary>
+      <ul>
+        <li>Book a 3-credit session as Aarav (10 credits) → balance 7, ledger shows the booking.</li>
+        <li>Switch to Ananya (4 credits) and try a 5-credit offer → blocked: not enough credits.</li>
+        <li>Try booking your own offer, a struck-through taken slot, a 4th active booking, or two overlapping times → each is blocked with its own message.</li>
+        <li>Cancel 5 hours before start (full refund) vs. under 2 hours before (50%, rounded down — a 3-credit session returns 1). The slot reopens either way.</li>
+        <li>As Kabir, open Mentor Desk: the Python session has already started, so completing it pays him. A future session cannot be completed early.</li>
+        <li>As Rohan, rate the completed Figma session once — a second rating is blocked and the offer average updates.</li>
+        <li>Create an offer with no time slot → rejected. Refresh the page → everything remains.</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SkillSwap — all booking / cancellation / completion rules live in one
+   place (validateBooking, cancelBooking, completeBooking) so the wallet
+   and ledger can never disagree. Balance is never stored: it is always
+   START_CREDITS + sum(ledger amounts) for that member.
+   ===================================================================== */
+var START_CREDITS = 10;
+var MAX_ACTIVE = 3;
+var FULL_REFUND_WINDOW_MS = 2 * 60 * 60 * 1000;
+var STORE_KEY = "skillswap-state-v1";
+var THEME_KEY = "skillswap-theme";
+var DEFAULT_ROLL = "2601070108"; /* student's roll number, displayed on the landing page */
+var CATEGORIES = ["Programming","Design","Language","Music","Academics","Business","Communication","Media"];
+var AVATAR_COLORS = ["#0b6e57","#173a5e","#3d5a99","#6b4a8a","#96690d","#8a3d5c","#2a6f7e","#5c6e2a"];
+
+/* ---------------- seed data (fictional demo members & offers) ---------------- */
+function seedState() {
+  var now = Date.now();
+  var H = 3600000, D = 24 * H;
+  function at(offsetMs) { return new Date(now + offsetMs).toISOString(); }
+  /* a clock time `days` ahead, e.g. dayAt(1, 11, 0) = tomorrow 11:00 */
+  function dayAt(days, h, m) {
+    var d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, m || 0, 0, 0);
+    return d.toISOString();
+  }
+  var members = [
+    { id: "m1", name: "Aarav Mehta" },
+    { id: "m2", name: "Priya Sharma" },
+    { id: "m3", name: "Rohan Verma" },
+    { id: "m4", name: "Sneha Iyer" },
+    { id: "m5", name: "Kabir Singh" },
+    { id: "m6", name: "Ananya Gupta" }
+  ];
+  function offer(id, title, mentorId, category, level, duration, cost, ratings, slots) {
+    return { id: id, title: title, mentorId: mentorId, category: category, level: level,
+             duration: duration, cost: cost, ratings: ratings,
+             slots: slots.map(function (s, i) { return { id: id + "s" + (i + 1), start: s }; }) };
+  }
+  var offers = [
+    offer("o1","Python for Beginners","m5","Programming","Beginner",60,4,[5,4,5,4],
+      [at(-30*60000), at(5*H), dayAt(1,11), dayAt(3,16)]),
+    offer("o2","React Hooks Deep Dive","m1","Programming","Advanced",60,5,[5,5,4],
+      [dayAt(1,11), dayAt(2,17), dayAt(4,11)]),
+    offer("o3","Figma UI Basics","m4","Design","Beginner",60,3,[5,4,4,5,4],
+      [dayAt(-1,15), dayAt(1,11), dayAt(2,12), dayAt(5,15)]),
+    offer("o4","Canva for Social Media","m2","Design","Beginner",30,2,[4,5],
+      [at(6*H), dayAt(1,13), dayAt(3,13)]),
+    offer("o5","Spoken English Fluency","m6","Language","Intermediate",60,3,[5,5,4,5],
+      [at(4*H), dayAt(1,10), dayAt(2,18), dayAt(6,10)]),
+    offer("o6","Spanish Conversation Starter","m3","Language","Beginner",30,3,[4,4,5],
+      [at(50*60000), dayAt(1,12), dayAt(3,17)]),
+    offer("o7","Guitar Chords & Strumming","m3","Music","Beginner",60,3,[5,4,5],
+      [at(70*60000), at(5*H), dayAt(2,16), dayAt(5,16)]),
+    offer("o8","Piano Music Theory","m4","Music","Intermediate",60,4,[5,5,5,4],
+      [dayAt(1,16), dayAt(3,11), dayAt(6,16)]),
+    offer("o9","Calculus Problem Solving","m2","Academics","Intermediate",60,3,[4,5,4],
+      [dayAt(1,11), dayAt(2,11), dayAt(4,15)]),
+    offer("o10","Physics Numericals Crash Course","m5","Academics","Advanced",60,5,[5,4],
+      [dayAt(2,10), dayAt(4,17), dayAt(6,12)]),
+    offer("o11","Excel Dashboard Masterclass","m5","Business","Intermediate",60,2,[4,4,5],
+      [dayAt(1,14), dayAt(3,14)]),
+    offer("o12","Public Speaking Confidence","m1","Communication","Beginner",30,2,[5,4],
+      [at(3*H), dayAt(2,13), dayAt(5,11)]),
+    offer("o13","Video Editing with CapCut","m4","Media","Beginner",30,2,[4,5,5],
+      [at(8*H), dayAt(1,18), dayAt(4,13)]),
+    offer("o14","Data Structures Interview Prep","m2","Programming","Advanced",60,5,[5,5,4,5],
+      [dayAt(1,17), dayAt(3,10), dayAt(5,17)])
+  ];
+  function booking(id, offerId, slotIdx, learnerId, status, createdOffset) {
+    var o = offers.filter(function (x) { return x.id === offerId; })[0];
+    var slot = o.slots[slotIdx];
+    return { id: id, offerId: offerId, slotId: slot.id, learnerId: learnerId, mentorId: o.mentorId,
+             title: o.title, start: slot.start, duration: o.duration, cost: o.cost,
+             status: status, rating: null, createdAt: at(createdOffset) };
+  }
+  var bookings = [
+    /* Rohan learned Figma from Sneha yesterday; completed, not yet rated */
+    booking("SS-1001","o3",0,"m3","Completed",-2*D),
+    /* Excel masterclass: both slots taken -> Fully Booked */
+    booking("SS-1002","o11",0,"m2","Booked",-1*D),
+    booking("SS-1003","o11",1,"m6","Booked",-20*H),
+    /* Kabir's Spanish session starts in ~50 min -> late-cancel = 50% refund */
+    booking("SS-1004","o6",0,"m5","Booked",-6*H),
+    /* Ananya's Python session started 30 min ago -> mentor Kabir can complete it */
+    booking("SS-1005","o1",0,"m6","Booked",-1*D)
+  ];
+  var ledger = [];
+  var lid = 1;
+  function entry(memberId, type, amount, b, when) {
+    ledger.push({ id: "L" + (lid++), memberId: memberId, type: type, amount: amount,
+                  bookingId: b.id, title: b.title, createdAt: when });
+  }
+  entry("m3","booking",-3,bookings[0],at(-2*D));
+  entry("m4","earning", 3,bookings[0],at(-1*D+2*H));
+  entry("m2","booking",-2,bookings[1],at(-1*D));
+  entry("m6","booking",-2,bookings[2],at(-20*H));
+  entry("m5","booking",-3,bookings[3],at(-6*H));
+  entry("m6","booking",-4,bookings[4],at(-1*D));
+  return { members: members, offers: offers, bookings: bookings, ledger: ledger,
+           currentMemberId: "m1", nextBookingSeq: 1006, nextOfferSeq: 15, nextLedgerSeq: lid };
+}
+
+/* ---------------- persistence ---------------- */
+var storageOK = true;
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { storageOK = false; }
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.members && s.offers && s.bookings && s.ledger) return s;
+    }
+  } catch (e) { storageOK = false; }
+  return seedState();
+}
+var state = loadState();
+saveState();
+
+/* ---------------- helpers ---------------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
+  });
+}
+function memberById(id) { return state.members.filter(function (m) { return m.id === id; })[0]; }
+function offerById(id) { return state.offers.filter(function (o) { return o.id === id; })[0]; }
+function me() { return memberById(state.currentMemberId); }
+function balanceOf(memberId) {
+  return START_CREDITS + state.ledger
+    .filter(function (e) { return e.memberId === memberId; })
+    .reduce(function (sum, e) { return sum + e.amount; }, 0);
+}
+function initials(name) {
+  return name.split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+}
+function avatarColor(id) {
+  var n = 0; for (var i = 0; i < id.length; i++) n += id.charCodeAt(i);
+  return AVATAR_COLORS[n % AVATAR_COLORS.length];
+}
+function avgRating(offer) {
+  if (!offer.ratings.length) return null;
+  return offer.ratings.reduce(function (a, b) { return a + b; }, 0) / offer.ratings.length;
+}
+function slotTaken(offerId, slotId) {
+  return state.bookings.some(function (b) {
+    return b.offerId === offerId && b.slotId === slotId && b.status !== "Cancelled";
+  });
+}
+function openSlots(offer) {
+  var now = Date.now();
+  return offer.slots.filter(function (s) {
+    return new Date(s.start).getTime() > now && !slotTaken(offer.id, s.id);
+  });
+}
+function activeBookings(memberId) {
+  return state.bookings.filter(function (b) {
+    return b.learnerId === memberId && b.status === "Booked";
+  });
+}
+var dateFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });
+var timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
+var fullFmt = new Intl.DateTimeFormat("en-IN",
+  { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+function slotLabel(iso) {
+  var d = new Date(iso), now = new Date();
+  var sameDay = d.toDateString() === now.toDateString();
+  var tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+  var day = sameDay ? "Today" : (d.toDateString() === tomorrow.toDateString() ? "Tomorrow" : dateFmt.format(d));
+  return day + " · " + timeFmt.format(d);
+}
+function relativeText(iso) {
+  var diff = new Date(iso).getTime() - Date.now();
+  var abs = Math.abs(diff), mins = Math.round(abs / 60000);
+  var txt;
+  if (mins < 60) txt = mins + " min";
+  else if (mins < 60 * 24) txt = Math.floor(mins / 60) + "h " + (mins % 60 ? (mins % 60) + "m" : "");
+  else txt = Math.floor(mins / (60 * 24)) + " day" + (mins >= 2 * 60 * 24 ? "s" : "");
+  return diff >= 0 ? "starts in " + txt.trim() : "started " + txt.trim() + " ago";
+}
+function starsText(avg) {
+  if (avg == null) return "☆☆☆☆☆";
+  var full = Math.round(avg), s = "";
+  for (var i = 1; i <= 5; i++) s += i <= full ? "★" : "☆";
+  return s;
+}
+
+/* ---------------- core rules (single source of truth) ---------------- */
+/* Returns an error message string, or null if the booking is allowed. */
+function validateBooking(learnerId, offer, slot) {
+  var now = Date.now();
+  var start = new Date(slot.start).getTime();
+  if (offer.mentorId === learnerId)
+    return "You cannot book your own offer. Switch to another demo member to book it.";
+  if (start <= now)
+    return "That slot is in the past. Please pick a future time slot.";
+  if (slotTaken(offer.id, slot.id))
+    return "Slot unavailable — another learner has already booked this time.";
+  if (activeBookings(learnerId).length >= MAX_ACTIVE)
+    return "Booking limit reached: you already have " + MAX_ACTIVE +
+           " active bookings. Complete or cancel one before booking more.";
+  var bal = balanceOf(learnerId);
+  if (bal < offer.cost)
+    return "Not enough credits: this session costs " + offer.cost +
+           " but your balance is " + bal + ". Teach a session to earn more.";
+  var end = start + offer.duration * 60000;
+  var clash = activeBookings(learnerId).filter(function (b) {
+    var bs = new Date(b.start).getTime(), be = bs + b.duration * 60000;
+    return start < be && bs < end;
+  })[0];
+  if (clash)
+    return "Time clash: you already have \"" + clash.title + "\" at " +
+           fullFmt.format(new Date(clash.start)) + " which overlaps this slot.";
+  return null;
+}
+function addLedger(memberId, type, amount, booking) {
+  state.ledger.push({ id: "L" + (state.nextLedgerSeq++), memberId: memberId, type: type,
+    amount: amount, bookingId: booking.id, title: booking.title,
+    createdAt: new Date().toISOString() });
+}
+function createBooking(learnerId, offer, slot) {
+  var err = validateBooking(learnerId, offer, slot);
+  if (err) return { error: err };
+  var booking = {
+    id: "SS-" + (state.nextBookingSeq++), offerId: offer.id, slotId: slot.id,
+    learnerId: learnerId, mentorId: offer.mentorId, title: offer.title,
+    start: slot.start, duration: offer.duration, cost: offer.cost,
+    status: "Booked", rating: null, createdAt: new Date().toISOString()
+  };
+  state.bookings.push(booking);
+  addLedger(learnerId, "booking", -offer.cost, booking);
+  saveState();
+  return { booking: booking };
+}
+function refundFor(booking) {
+  var msBefore = new Date(booking.start).getTime() - Date.now();
+  return msBefore >= FULL_REFUND_WINDOW_MS ? booking.cost : Math.floor(booking.cost / 2);
+}
+function cancelBooking(booking) {
+  if (booking.status !== "Booked")
+    return { error: "Only a Booked session can be cancelled. This session is already " + booking.status + "." };
+  var refund = refundFor(booking);
+  booking.status = "Cancelled";
+  addLedger(booking.learnerId, "refund", refund, booking);
+  saveState();
+  return { refund: refund };
+}
+function completeBooking(booking) {
+  if (booking.status === "Cancelled")
+    return { error: "A cancelled session cannot be marked completed." };
+  if (booking.status === "Completed")
+    return { error: "This session is already completed — credits were paid once and cannot be paid again." };
+  if (Date.now() < new Date(booking.start).getTime())
+    return { error: "Too early: a session can be marked completed only after its start time (" +
+                    fullFmt.format(new Date(booking.start)) + ")." };
+  booking.status = "Completed";
+  addLedger(booking.mentorId, "earning", booking.cost, booking);
+  saveState();
+  return { ok: true };
+}
+function rateBooking(booking, stars) {
+  if (booking.status !== "Completed")
+    return { error: "You can rate a session only after it is completed." };
+  if (booking.rating != null)
+    return { error: "You have already rated this session " + booking.rating + "★. Each session can be rated only once." };
+  if (!(stars >= 1 && stars <= 5))
+    return { error: "Please choose a rating between 1 and 5 stars." };
+  booking.rating = stars;
+  var offer = offerById(booking.offerId);
+  if (offer) offer.ratings.push(stars);
+  saveState();
+  return { ok: true };
+}
+</script>
+
+<script>
+"use strict";
+/* ---------------- UI state ---------------- */
+var ui = { tab: "market", search: "", category: "", level: "", sort: "recommended" };
+
+function toast(msg, kind) {
+  var box = $("toasts");
+  var t = document.createElement("div");
+  t.className = "toast" + (kind ? " " + kind : "");
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(function () { t.remove(); }, 4600);
+}
+function openModal(html) { $("modalBox").innerHTML = html; $("overlay").classList.add("show"); }
+function closeModal() { $("overlay").classList.remove("show"); $("modalBox").innerHTML = ""; }
+$("overlay").addEventListener("click", function (e) { if (e.target === $("overlay")) closeModal(); });
+
+/* ---------------- header / hero ---------------- */
+function renderHeader() {
+  var bal = balanceOf(state.currentMemberId);
+  $("headerBalance").innerHTML = '<span class="coin">◉</span>' + bal + " credits";
+  var sel = $("memberSelect");
+  if (!sel.options.length) {
+    state.members.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m.id; o.textContent = m.name;
+      sel.appendChild(o);
+    });
+  }
+  sel.value = state.currentMemberId;
+  var mine = activeBookings(state.currentMemberId).length;
+  var teaching = state.bookings.filter(function (b) {
+    return b.mentorId === state.currentMemberId && b.status === "Booked";
+  }).length;
+  $("memberMeta").innerHTML =
+    '<span class="chip amber">◉ ' + bal + ' credits</span>' +
+    '<span class="chip teal">' + mine + ' / ' + MAX_ACTIVE + ' active bookings</span>' +
+    '<span class="chip">' + teaching + ' session' + (teaching === 1 ? "" : "s") + ' to teach</span>';
+}
+function currentRoll() { return DEFAULT_ROLL; }
+function renderRoll() {
+  var roll = currentRoll();
+  $("rollValue").textContent = roll;
+  $("rollFooter").textContent = roll;
+}
+
+/* ---------------- marketplace ---------------- */
+function offerCard(offer) {
+  var mentor = memberById(offer.mentorId);
+  var avg = avgRating(offer);
+  var open = openSlots(offer).length;
+  var own = offer.mentorId === state.currentMemberId;
+  var slotsHtml = offer.slots
+    .slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); })
+    .map(function (s) {
+      var past = new Date(s.start).getTime() <= Date.now();
+      var taken = slotTaken(offer.id, s.id);
+      var cls = past ? "past" : (taken ? "taken" : "");
+      var suffix = past ? " · past" : (taken ? " · taken" : "");
+      return '<button type="button" class="slot-btn ' + cls + '" data-action="book" data-offer="' +
+        offer.id + '" data-slot="' + s.id + '" title="' + esc(fullFmt.format(new Date(s.start))) + '">' +
+        esc(slotLabel(s.start)) + suffix + "</button>";
+    }).join("");
+  var footer = open === 0
+    ? '<div class="fully">Fully Booked — no open slots</div>'
+    : (own ? '<div class="own-note">Your offer — other members can book these slots</div>' : "");
+  return '<article class="card">' +
+    '<div class="card-top"><span class="chip teal">' + esc(offer.category) + '</span>' +
+    '<span class="chip">' + esc(offer.level) + '</span>' +
+    (own ? '<span class="chip coral">Your offer</span>' : "") + "</div>" +
+    "<h3>" + esc(offer.title) + "</h3>" +
+    '<div class="mentor-row"><span class="avatar" style="background:' + avatarColor(mentor.id) + '">' +
+      initials(mentor.name) + "</span>with " + esc(mentor.name) + "</div>" +
+    '<div class="meta-row"><span class="stars">' + starsText(avg) + "</span><span>" +
+      (avg == null ? "No ratings yet" : avg.toFixed(1) + " (" + offer.ratings.length + ")") + "</span>" +
+      "<span>◷ " + offer.duration + " min</span>" +
+      '<span class="cost">◉ ' + offer.cost + " credit" + (offer.cost === 1 ? "" : "s") + "</span>" +
+      "<span>" + open + " open slot" + (open === 1 ? "" : "s") + "</span></div>" +
+    '<div><div class="slots-lbl">Pick a time slot to book</div>' +
+    '<div class="slots" style="margin-top:7px">' + slotsHtml + "</div></div>" +
+    footer + "</article>";
+}
+function renderMarket() {
+  var q = ui.search.trim().toLowerCase();
+  var list = state.offers.filter(function (o) {
+    var mentor = memberById(o.mentorId);
+    if (q && o.title.toLowerCase().indexOf(q) === -1 && mentor.name.toLowerCase().indexOf(q) === -1) return false;
+    if (ui.category && o.category !== ui.category) return false;
+    if (ui.level && o.level !== ui.level) return false;
+    return true;
+  });
+  if (ui.sort === "cost-asc") list.sort(function (a, b) { return a.cost - b.cost; });
+  else if (ui.sort === "cost-desc") list.sort(function (a, b) { return b.cost - a.cost; });
+  else if (ui.sort === "rating") list.sort(function (a, b) {
+    return (avgRating(b) || 0) - (avgRating(a) || 0);
+  });
+  else list.sort(function (a, b) {
+    var ao = openSlots(a).length > 0 ? 0 : 1, bo = openSlots(b).length > 0 ? 0 : 1;
+    if (ao !== bo) return ao - bo;
+    return (avgRating(b) || 0) - (avgRating(a) || 0);
+  });
+  $("resultCount").textContent = list.length + " offer" + (list.length === 1 ? "" : "s") +
+    (q || ui.category || ui.level ? " matching your search and filters" : " in the marketplace");
+  $("offerGrid").innerHTML = list.map(offerCard).join("");
+  $("marketEmpty").innerHTML = list.length ? "" :
+    '<div class="empty"><h3>No offers match</h3><p>Try a different search word, or clear the ' +
+    'category and level filters to see every skill on offer.</p></div>';
+  renderRecommendations();
+}
+function renderRecommendations() {
+  var bookedCats = {};
+  state.bookings.forEach(function (b) {
+    if (b.learnerId === state.currentMemberId && b.status !== "Cancelled") {
+      var o = offerById(b.offerId); if (o) bookedCats[o.category] = true;
+    }
+  });
+  var cats = Object.keys(bookedCats);
+  var box = $("recoBox");
+  if (!cats.length) { box.innerHTML = ""; return; }
+  var recos = state.offers.filter(function (o) {
+    return bookedCats[o.category] && o.mentorId !== state.currentMemberId && openSlots(o).length > 0;
+  }).sort(function (a, b) { return (avgRating(b) || 0) - (avgRating(a) || 0); }).slice(0, 3);
+  if (!recos.length) { box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="panel" style="margin-bottom:16px"><h3>Recommended for ' +
+    esc(me().name.split(" ")[0]) + '</h3><p class="hint">Because you booked ' +
+    esc(cats.join(" and ")) + ' before:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+    recos.map(function (o) {
+      return '<span class="chip teal">' + esc(o.title) + " · ◉ " + o.cost + "</span>";
+    }).join("") + "</div></div>";
+}
+
+/* ---------------- wallet ---------------- */
+function renderWallet() {
+  var bal = balanceOf(state.currentMemberId);
+  var entries = state.ledger.filter(function (e) { return e.memberId === state.currentMemberId; })
+    .slice().sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+  var sum = entries.reduce(function (s, e) { return s + e.amount; }, 0);
+  $("walletOwner").textContent = me().name + " · balance";
+  $("walletBalance").textContent = bal + " credits";
+  $("reconcileLine").textContent = "10 starting " + (sum >= 0 ? "+ " : "− ") + Math.abs(sum) +
+    " ledger = " + bal + " ✓ reconciles";
+  if (!entries.length) {
+    $("ledgerList").innerHTML = '<div class="empty" style="margin-top:12px"><h3>No transactions yet</h3>' +
+      "<p>Your balance is the 10 starting credits. Book a session or teach one and every " +
+      "movement will appear here.</p></div>";
+    return;
+  }
+  var running = START_CREDITS;
+  var rows = entries.map(function (e) {
+    running += e.amount;
+    return { e: e, running: running };
+  }).reverse();
+  $("ledgerList").innerHTML = rows.map(function (r) {
+    var e = r.e;
+    var sign = e.amount > 0 ? "+" : (e.amount < 0 ? "−" : "");
+    return '<div class="ledger-row"><div><span class="tag ' + e.type + '">' + e.type + "</span>" +
+      '<span class="what">' + esc(e.title) + '</span><div class="when">' +
+      esc(fullFmt.format(new Date(e.createdAt))) + " · Booking " + esc(e.bookingId) + "</div></div>" +
+      '<div><div class="amt ' + (e.amount >= 0 ? "pos" : "neg") + '">' + sign + Math.abs(e.amount) +
+      '</div><div class="run">balance ' + r.running + "</div></div></div>";
+  }).join("");
+}
+
+/* ---------------- sessions (learner + mentor views) ---------------- */
+function statusChip(b) {
+  return '<span class="status ' + b.status.toLowerCase() + '">' + b.status + "</span>";
+}
+function renderMySessions() {
+  var mine = state.bookings.filter(function (b) { return b.learnerId === state.currentMemberId; })
+    .slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+  function count(status) {
+    return mine.filter(function (b) { return b.status === status; }).length;
+  }
+  var completedMine = mine.filter(function (b) { return b.status === "Completed"; });
+  var unratedMine = completedMine.filter(function (b) { return b.rating == null; }).length;
+  var head = '<div class="panel session-summary"><span class="who">' + esc(me().name) + "</span>" +
+    '<span class="chip teal">' + count("Booked") + " booked</span>" +
+    '<span class="chip' + (completedMine.length ? " amber" : "") + '">' + completedMine.length +
+      " completed" + (unratedMine ? " · " + unratedMine + " ready to rate" : "") + "</span>" +
+    '<span class="chip">' + count("Cancelled") + " cancelled</span></div>";
+  if (!completedMine.length) {
+    /* The seeded completed session belongs to another demo member; point to it
+       instead of leaving this member's list looking like it has none at all. */
+    var other = state.bookings.filter(function (b) {
+      return b.status === "Completed" && b.learnerId !== state.currentMemberId;
+    }).sort(function (a, b) {
+      var ar = a.rating == null ? 0 : 1, br = b.rating == null ? 0 : 1;
+      return ar - br || new Date(a.start) - new Date(b.start);
+    })[0];
+    if (other) {
+      var owner = memberById(other.learnerId);
+      head += '<div class="completed-hint"><div class="txt"><strong>No completed session for ' +
+        esc(me().name) + " yet</strong>The demo completed session — " + esc(other.title) +
+        ' (<span class="mono">' + esc(other.id) + "</span>) — belongs to " + esc(owner.name) +
+        (other.rating == null ? " and is ready to rate." : " and has already been rated.") +
+        " Switch member to see it here.</div>" +
+        '<button type="button" class="btn small" data-action="switch-member" data-id="' +
+        owner.id + '">View as ' + esc(owner.name) + "</button></div>";
+    }
+  }
+  if (!mine.length) {
+    $("mySessions").innerHTML = head + '<div class="empty"><h3>No sessions yet</h3><p>' +
+      esc(me().name) + " has not booked anything. Head to the Marketplace and tap a time slot — " +
+      "you have " + balanceOf(state.currentMemberId) + " credits to spend.</p></div>";
+    return;
+  }
+  $("mySessions").innerHTML = head + mine.map(function (b) {
+    var mentor = memberById(b.mentorId);
+    var actions = "", extra = "";
+    if (b.status === "Booked") {
+      var refund = refundFor(b);
+      var full = refund === b.cost;
+      actions = '<button class="btn danger small" data-action="cancel" data-id="' + b.id + '">Cancel session</button>' +
+        '<div class="refund-note">Cancel now: ' + (full
+          ? "full refund of " + refund + " credits (2+ hours before start)"
+          : "50% refund = " + refund + " credit" + (refund === 1 ? "" : "s") +
+            " (under 2 hours before start, rounded down)") + "</div>";
+    } else if (b.status === "Completed") {
+      var stars = "";
+      for (var i = 1; i <= 5; i++) {
+        stars += '<button type="button" class="star-btn' + (b.rating && i <= b.rating ? " on" : "") +
+          '" data-action="rate" data-id="' + b.id + '" data-stars="' + i +
+          '" aria-label="Rate ' + i + ' stars">★</button>';
+      }
+      extra = '<div class="rate-row"><span class="lbl">' +
+        (b.rating ? "Your rating:" : "Rate this session:") + "</span>" + stars +
+        (b.rating ? '<span class="rated-note">' + b.rating + "/5 · rated once, locked</span>" : "") + "</div>";
+      actions = '<button class="btn ghost small" data-action="cancel" data-id="' + b.id + '">Cancel session</button>';
+    } else {
+      actions = '<button class="btn ghost small" data-action="cancel" data-id="' + b.id + '">Cancel session</button>' +
+        '<div class="refund-note">Slot released for other learners</div>';
+    }
+    return '<article class="session"><div><h3>' + esc(b.title) + " " + statusChip(b) + "</h3>" +
+      '<p class="sub">Booking <span class="mono">' + esc(b.id) + "</span> · with " + esc(mentor.name) +
+      "<br>" + esc(fullFmt.format(new Date(b.start))) + " · " + b.duration + " min · ◉ " + b.cost +
+      " credits · " + esc(relativeText(b.start)) + "</p>" + extra + "</div>" +
+      '<div class="actions">' + actions + "</div></article>";
+  }).join("");
+}
+function renderMentor() {
+  var mine = state.bookings.filter(function (b) { return b.mentorId === state.currentMemberId; })
+    .slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+  $("mentorBookings").innerHTML = mine.length ? mine.map(function (b) {
+    var learner = memberById(b.learnerId);
+    var started = Date.now() >= new Date(b.start).getTime();
+    var note = b.status === "Booked"
+      ? (started ? "Started — you can complete it and earn ◉ " + b.cost
+                 : "Completable after " + timeFmt.format(new Date(b.start)) + " (start time)")
+      : (b.status === "Completed" ? "◉ " + b.cost + " credits earned" : "Cancelled by learner — no payment");
+    return '<article class="session"><div><h3>' + esc(b.title) + " " + statusChip(b) + "</h3>" +
+      '<p class="sub">Booking <span class="mono">' + esc(b.id) + "</span> · learner " + esc(learner.name) +
+      "<br>" + esc(fullFmt.format(new Date(b.start))) + " · " + b.duration + " min · ◉ " + b.cost +
+      " credits · " + esc(relativeText(b.start)) + "</p></div>" +
+      '<div class="actions"><button class="btn small" data-action="complete" data-id="' + b.id +
+      '">Mark completed</button><div class="refund-note">' + esc(note) + "</div></div></article>";
+  }).join("") :
+    '<div class="empty"><h3>No bookings on your offers yet</h3><p>When another member books one of ' +
+    "your time slots, it will appear here in start-time order.</p></div>";
+
+  var myOffers = state.offers.filter(function (o) { return o.mentorId === state.currentMemberId; });
+  $("myOffers").innerHTML = myOffers.length ? myOffers.map(function (o) {
+    var avg = avgRating(o);
+    return '<div class="leader-row"><div class="who">' + esc(o.title) +
+      '<div style="color:var(--muted);font-size:.85rem;font-weight:600">' + esc(o.category) + " · " +
+      esc(o.level) + " · " + o.duration + " min · ◉ " + o.cost + "</div></div>" +
+      '<div class="nums">' + (avg == null ? "no ratings" : "★ " + avg.toFixed(1)) + "<br>" +
+      openSlots(o).length + " open / " + o.slots.length + " slots</div></div>";
+  }).join("") :
+    '<p class="hint">' + esc(me().name) + " has not published an offer yet. Create one with the form.</p>";
+
+  var board = state.members.map(function (m) {
+    var done = state.bookings.filter(function (b) {
+      return b.mentorId === m.id && b.status === "Completed";
+    });
+    return { m: m, count: done.length,
+             earned: done.reduce(function (s, b) { return s + b.cost; }, 0) };
+  }).sort(function (a, b) { return b.count - a.count || b.earned - a.earned; });
+  $("leaderboard").innerHTML = board.map(function (r, i) {
+    return '<div class="leader-row"><span class="rank">' + (i + 1) + "</span>" +
+      '<span class="avatar" style="background:' + avatarColor(r.m.id) + '">' + initials(r.m.name) + "</span>" +
+      '<span class="who">' + esc(r.m.name) + '</span><span class="nums">' + r.count +
+      " completed<br>◉ " + r.earned + " earned</span></div>";
+  }).join("");
+}
+function renderAll() {
+  renderHeader(); renderRoll(); renderMarket(); renderWallet();
+  renderMySessions(); renderMentor();
+}
+function switchTab(tab) {
+  ui.tab = tab;
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  });
+  ["market","wallet","sessions","mentor"].forEach(function (t) {
+    $("view-" + t).classList.toggle("active", t === tab);
+  });
+  /* The views sit below the hero; bring the chosen one into sight so a tap
+     on a tab never looks like nothing happened (esp. on phones). */
+  document.querySelector("main").scrollIntoView({ behavior: "instant" });
+}
+</script>
+
+<script>
+"use strict";
+/* ---------------- booking flow ---------------- */
+function attemptBook(offerId, slotId) {
+  var offer = offerById(offerId);
+  var slot = offer.slots.filter(function (s) { return s.id === slotId; })[0];
+  var err = validateBooking(state.currentMemberId, offer, slot);
+  if (err) { toast(err, "error"); return; }
+  var bal = balanceOf(state.currentMemberId);
+  openModal(
+    "<h2>Confirm booking</h2><p>Credits are deducted immediately. The mentor is paid only " +
+    "after the session is completed.</p>" +
+    '<div class="detail"><strong>' + esc(offer.title) + "</strong> with " +
+    esc(memberById(offer.mentorId).name) + "<br>" +
+    esc(fullFmt.format(new Date(slot.start))) + " · " + offer.duration + " minutes<br>" +
+    "Cost: <strong>◉ " + offer.cost + " credits</strong> · Balance after: <strong>" +
+    (bal - offer.cost) + " credits</strong></div>" +
+    '<div class="row"><button class="btn ghost" id="modalCancel">Not now</button>' +
+    '<button class="btn" id="modalConfirm">Book &amp; pay ◉ ' + offer.cost + "</button></div>");
+  $("modalCancel").onclick = closeModal;
+  $("modalConfirm").onclick = function () {
+    var res = createBooking(state.currentMemberId, offer, slot);
+    if (res.error) { closeModal(); toast(res.error, "error"); renderAll(); return; }
+    var b = res.booking;
+    renderAll();
+    openModal(
+      "<h2>Session booked ✓</h2><p>Show this booking ID to your mentor. It is saved in " +
+      "My Sessions and your wallet ledger.</p>" +
+      '<div class="booking-id">' + esc(b.id) + "</div>" +
+      '<div class="detail"><strong>' + esc(b.title) + "</strong> with " +
+      esc(memberById(b.mentorId).name) + "<br>" + esc(fullFmt.format(new Date(b.start))) +
+      " · " + b.duration + " min · ◉ " + b.cost + " credits paid<br>New balance: <strong>" +
+      balanceOf(state.currentMemberId) + " credits</strong></div>" +
+      '<div class="row"><button class="btn ghost" id="modalStay">Keep browsing</button>' +
+      '<button class="btn" id="modalGo">View My Sessions</button></div>');
+    $("modalStay").onclick = closeModal;
+    $("modalGo").onclick = function () { closeModal(); switchTab("sessions"); };
+  };
+}
+function attemptCancel(bookingId) {
+  var b = state.bookings.filter(function (x) { return x.id === bookingId; })[0];
+  if (!b) return;
+  if (b.status !== "Booked") { toast(cancelBooking(b).error, "error"); return; }
+  var refund = refundFor(b);
+  var full = refund === b.cost;
+  openModal(
+    "<h2>Cancel this session?</h2><p>" + (full
+      ? "You are cancelling 2 or more hours before the start, so you get a <strong>full refund</strong>."
+      : "You are cancelling under 2 hours before the start, so the refund is <strong>50%, rounded down</strong>.") +
+    " The slot reopens for other learners.</p>" +
+    '<div class="detail"><strong>' + esc(b.title) + "</strong> · Booking " + esc(b.id) + "<br>" +
+    esc(fullFmt.format(new Date(b.start))) + "<br>Paid ◉ " + b.cost +
+    " · Refund: <strong>◉ " + refund + " credit" + (refund === 1 ? "" : "s") + "</strong></div>" +
+    '<div class="row"><button class="btn ghost" id="modalKeep">Keep session</button>' +
+    '<button class="btn" id="modalDoCancel">Yes, cancel</button></div>');
+  $("modalKeep").onclick = closeModal;
+  $("modalDoCancel").onclick = function () {
+    var res = cancelBooking(b);
+    closeModal();
+    if (res.error) toast(res.error, "error");
+    else toast("Session " + b.id + " cancelled. Refund of " + res.refund +
+               " credit" + (res.refund === 1 ? "" : "s") + " added to your wallet; slot reopened.", "success");
+    renderAll();
+  };
+}
+function attemptComplete(bookingId) {
+  var b = state.bookings.filter(function (x) { return x.id === bookingId; })[0];
+  if (!b) return;
+  var res = completeBooking(b);
+  if (res.error) { toast(res.error, "error"); return; }
+  toast("Session " + b.id + " completed. ◉ " + b.cost + " credits added to " +
+        memberById(b.mentorId).name + "'s wallet.", "success");
+  renderAll();
+}
+function attemptRate(bookingId, stars) {
+  var b = state.bookings.filter(function (x) { return x.id === bookingId; })[0];
+  if (!b) return;
+  var res = rateBooking(b, stars);
+  if (res.error) { toast(res.error, "error"); return; }
+  var offer = offerById(b.offerId);
+  toast("Thanks! You rated \"" + b.title + "\" " + stars + "★. Its average is now ★ " +
+        avgRating(offer).toFixed(1) + ".", "success");
+  renderAll();
+}
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  var action = btn.getAttribute("data-action");
+  if (action === "book") attemptBook(btn.getAttribute("data-offer"), btn.getAttribute("data-slot"));
+  else if (action === "cancel") attemptCancel(btn.getAttribute("data-id"));
+  else if (action === "complete") attemptComplete(btn.getAttribute("data-id"));
+  else if (action === "rate") attemptRate(btn.getAttribute("data-id"), parseInt(btn.getAttribute("data-stars"), 10));
+  else if (action === "switch-member") {
+    state.currentMemberId = btn.getAttribute("data-id");
+    saveState(); renderAll(); switchTab("sessions");
+    toast("Now acting as " + me().name + " — completed session is listed below.");
+  }
+});
+
+/* ---------------- navigation & filters ---------------- */
+document.querySelectorAll("nav.tabs button").forEach(function (b) {
+  b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+});
+$("memberSelect").addEventListener("change", function () {
+  state.currentMemberId = this.value;
+  saveState(); renderAll();
+  toast("Now acting as " + me().name + " · ◉ " + balanceOf(me().id) + " credits.");
+});
+$("searchInput").addEventListener("input", function () { ui.search = this.value; renderMarket(); });
+$("catFilter").addEventListener("change", function () { ui.category = this.value; renderMarket(); });
+$("levelFilter").addEventListener("change", function () { ui.level = this.value; renderMarket(); });
+$("sortSelect").addEventListener("change", function () { ui.sort = this.value; renderMarket(); });
+
+/* ---------------- create offer ---------------- */
+function addSlotInput(value) {
+  var row = document.createElement("div");
+  row.className = "slot-input-row";
+  row.innerHTML = '<input type="datetime-local" class="slot-dt" aria-label="Session date and time">' +
+    '<button type="button" aria-label="Remove this slot">✕</button>';
+  if (value) row.querySelector("input").value = value;
+  row.querySelector("button").onclick = function () { row.remove(); };
+  $("slotInputs").appendChild(row);
+}
+$("addSlotBtn").addEventListener("click", function () { addSlotInput(); });
+$("offerForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var errors = [];
+  var title = $("fTitle").value.trim();
+  var category = $("fCategory").value;
+  var level = $("fLevel").value;
+  var duration = parseInt($("fDuration").value, 10);
+  var cost = Number($("fCost").value);
+  var slotValues = Array.prototype.map.call(
+    document.querySelectorAll(".slot-dt"), function (i) { return i.value; })
+    .filter(function (v) { return v; });
+  if (title.length < 3) errors.push("Give your skill a title (at least 3 characters).");
+  if (CATEGORIES.indexOf(category) === -1) errors.push("Choose a category.");
+  if (["Beginner","Intermediate","Advanced"].indexOf(level) === -1) errors.push("Choose a level.");
+  if (duration !== 30 && duration !== 60) errors.push("Duration must be 30 or 60 minutes.");
+  if (!Number.isInteger(cost) || cost < 1 || cost > 5)
+    errors.push("Credit cost must be a whole number between 1 and 5.");
+  if (!slotValues.length)
+    errors.push("Add at least one time slot — an offer with no slot cannot be booked.");
+  var seen = {}, slots = [];
+  slotValues.forEach(function (v) {
+    var t = new Date(v).getTime();
+    if (isNaN(t)) errors.push("One of the time slots is not a valid date/time.");
+    else if (t <= Date.now()) errors.push("Slot " + fullFmt.format(new Date(t)) + " is in the past — slots must be in the future.");
+    else if (seen[t]) errors.push("Duplicate slot " + fullFmt.format(new Date(t)) + " — each slot must be a different time.");
+    else { seen[t] = true; slots.push(new Date(t).toISOString()); }
+  });
+  var box = $("formError");
+  if (errors.length) {
+    box.innerHTML = errors.map(esc).join("<br>");
+    box.classList.add("show");
+    toast("Offer not published: " + errors[0], "error");
+    return;
+  }
+  box.classList.remove("show");
+  var id = "o" + (state.nextOfferSeq++);
+  state.offers.unshift({
+    id: id, title: title, mentorId: state.currentMemberId, category: category,
+    level: level, duration: duration, cost: cost, ratings: [],
+    slots: slots.sort().map(function (s, i) { return { id: id + "s" + (i + 1), start: s }; })
+  });
+  saveState();
+  this.reset(); $("fCost").value = 3;
+  $("slotInputs").innerHTML = ""; addSlotInput();
+  renderAll();
+  toast("Offer published: \"" + title + "\" with " + slots.length +
+        " slot" + (slots.length === 1 ? "" : "s") + ". Other members can book it now.", "success");
+  switchTab("market");
+});
+
+/* ---------------- wallet CSV export ---------------- */
+$("exportCsvBtn").addEventListener("click", function () {
+  var entries = state.ledger.filter(function (e) { return e.memberId === state.currentMemberId; })
+    .slice().sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+  var running = START_CREDITS;
+  var lines = ["date,type,session,booking_id,amount,balance_after",
+               ",starting credits,,," + START_CREDITS + "," + START_CREDITS];
+  entries.forEach(function (e) {
+    running += e.amount;
+    lines.push([e.createdAt, e.type, '"' + e.title.replace(/"/g, '""') + '"',
+                e.bookingId, e.amount, running].join(","));
+  });
+  var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "skillswap-ledger-" + me().name.replace(/\s+/g, "-").toLowerCase() + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  toast("Ledger exported as CSV for " + me().name + ".", "success");
+});
+
+/* ---------------- theme, reset ---------------- */
+function applyTheme(t) {
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+}
+try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (e) {}
+$("themeBtn").addEventListener("click", function () {
+  var cur = document.documentElement.getAttribute("data-theme");
+  var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var isDark = cur ? cur === "dark" : prefersDark;
+  var next = isDark ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+});
+$("resetBtn").addEventListener("click", function () {
+  openModal("<h2>Reset demo data?</h2><p>All bookings, ratings, offers and wallet entries go back " +
+    "to the starting demo state, with slot times regenerated from now. Your roll number stays.</p>" +
+    '<div class="row"><button class="btn ghost" id="resetCancel">Keep my data</button>' +
+    '<button class="btn" id="resetConfirm">Yes, reset demo</button></div>');
+  $("resetCancel").onclick = closeModal;
+  $("resetConfirm").onclick = function () {
+    state = seedState();
+    saveState(); closeModal(); renderAll(); switchTab("market");
+    toast("Demo reset. Every member is back to the starting state.", "success");
+  };
+});
+
+/* ---------------- init ---------------- */
+(function init() {
+  var catFilter = $("catFilter"), fCategory = $("fCategory");
+  catFilter.innerHTML = '<option value="">All categories</option>' +
+    CATEGORIES.map(function (c) { return "<option>" + c + "</option>"; }).join("");
+  fCategory.innerHTML = CATEGORIES.map(function (c) { return "<option>" + c + "</option>"; }).join("");
+  addSlotInput();
+  renderAll();
+  if (!storageOK) toast("Browser storage is unavailable here, so data will not survive a refresh in this view.", "error");
+})();
+</script>
+</body>
+</html>
